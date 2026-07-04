@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mê Tây – Khám Phá Miền Tây Sông Nước</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.4.21/vue.global.prod.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Spectral:ital,wght@0,300;0,600;1,300&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --river: #1a5c3a;
+    --moss: #2d7a4f;
+    --leaf: #4caf72;
+    --lime: #8bc34a;
+    --gold: #e6a817;
+    --sunset: #f4784a;
+    --sand: #fdf6e3;
+    --mist: #f0f7f2;
+    --bark: #3d2b1f;
+    --cream: #fffdf7;
+    --shadow: rgba(26,92,58,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--cream);
+    color: var(--bark);
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5%;
+    height: 64px;
+    background: rgba(255,253,247,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(45,122,79,0.12);
+    transition: box-shadow .3s;
+  }
+  nav.scrolled { box-shadow: 0 4px 24px var(--shadow); }
+
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none; color: var(--river);
+  }
+  .logo-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--moss), var(--leaf));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .logo-text { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; }
+  .logo-sub { font-size: 0.65rem; color: var(--moss); letter-spacing: .05em; display: block; margin-top: -2px; }
+
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    text-decoration: none; color: var(--bark);
+    font-size: .88rem; font-weight: 500;
+    padding: 4px 0;
+    border-bottom: 2px solid transparent;
+    transition: color .2s, border-color .2s;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--river); border-color: var(--leaf); }
+
+  .nav-actions { display: flex; align-items: center; gap: 1rem; }
+  .search-box {
+    display: flex; align-items: center;
+    background: var(--mist); border: 1px solid rgba(45,122,79,0.2);
+    border-radius: 24px; padding: 6px 14px; gap: 6px;
+  }
+  .search-box input {
+    border: none; background: transparent;
+    font-family: 'Be Vietnam Pro', sans-serif; font-size: .82rem;
+    width: 140px; outline: none; color: var(--bark);
+  }
+  .icon-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--bark); font-size: 1.1rem; padding: 4px;
+    transition: color .2s;
+  }
+  .icon-btn:hover { color: var(--river); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    position: relative;
+    display: flex; align-items: center;
+    overflow: hidden;
+  }
+
+  .hero-bg{
+    position:absolute;
+    inset:0;
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+    transition:background-image 1s ease-in-out;
+}
+    .hero-btn{
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    width:55px;
+    height:55px;
+    border:none;
+    border-radius:50%;
+    background:rgba(255,255,255,.25);
+    backdrop-filter:blur(8px);
+    color:#fff;
+    font-size:30px;
+    cursor:pointer;
+    z-index:20;
+    transition:.3s;
+}
+
+.hero-btn:hover{
+    background:rgba(255,255,255,.45);
+    transform:translateY(-50%) scale(1.1);
+}
+
+.hero-prev{
+    left:25px;
+}
+
+.hero-next{
+    right:25px;
+}
+  /* animated water ripple overlay */
+  .hero-bg::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent, transparent 80px,
+      rgba(76,175,114,0.04) 80px, rgba(76,175,114,0.04) 81px
+    );
+    animation: drift 12s linear infinite;
+  }
+  @keyframes drift { from { transform: translateY(0) } to { transform: translateY(-81px) } }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    padding: 120px 8% 80px;
+    max-width: 620px;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Spectral', serif; font-style: italic; font-weight: 300;
+    font-size: 1.4rem; color: var(--lime);
+    margin-bottom: .5rem;
+    animation: fadeUp .8s .2s both;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif; font-weight: 700;
+    font-size: clamp(2.4rem, 5vw, 3.8rem);
+    line-height: 1.1;
+    color: #fff;
+    margin-bottom: 1.2rem;
+    animation: fadeUp .8s .4s both;
+  }
+
+  .hero-desc {
+    font-size: .95rem; line-height: 1.7;
+    color: rgba(255,255,255,0.85);
+    max-width: 460px;
+    margin-bottom: 2rem;
+    animation: fadeUp .8s .6s both;
+  }
+
+  .search-bar {
+    display: flex; gap: .6rem; flex-wrap: wrap;
+    animation: fadeUp .8s .8s both;
+  }
+
+  .search-select {
+    flex: 1; min-width: 130px;
+    background: rgba(255,255,255,0.95);
+    border: 1px solid rgba(45,122,79,0.25);
+    border-radius: 10px; padding: 10px 14px;
+    font-family: 'Be Vietnam Pro', sans-serif; font-size: .85rem;
+    color: var(--bark); cursor: pointer; outline: none;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--moss), var(--river));
+    color: #fff; border: none; border-radius: 10px;
+    padding: 10px 24px; font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: .88rem; font-weight: 600; cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+    white-space: nowrap;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(26,92,58,0.4); }
+
+  .hero-tags {
+    margin-top: 1.4rem;
+    display: flex; gap: .5rem; flex-wrap: wrap;
+    animation: fadeUp .8s 1s both;
+  }
+  .tag {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.35);
+    backdrop-filter: blur(6px);
+    color: #fff; border-radius: 24px;
+    padding: 4px 14px; font-size: .78rem; cursor: pointer;
+    transition: background .2s;
+  }
+  .tag:hover { background: rgba(255,255,255,0.28); }
+
+  .weather-card {
+    position: absolute; bottom: 48px; right: 6%;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(12px);
+    border-radius: 16px; padding: 14px 20px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    display: flex; align-items: center; gap: 12px;
+    animation: fadeUp .8s 1.2s both;
+    z-index: 3;
+  }
+  .weather-icon { font-size: 2rem; }
+  .weather-temp { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--river); }
+  .weather-info .city { font-weight: 600; font-size: .85rem; }
+  .weather-info .desc { font-size: .72rem; color: #777; margin-top: 2px; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTION ── */
+  .section { padding: 72px 6%; }
+  .section-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 2rem;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif; font-size: 1.7rem;
+    color: var(--river); display: flex; align-items: center; gap: 10px;
+  }
+  .section-title span { font-size: 1.3rem; }
+  .see-all {
+    color: var(--moss); font-size: .85rem; font-weight: 600;
+    text-decoration: none; display: flex; align-items: center; gap: 4px;
+    transition: gap .2s;
+  }
+  .see-all:hover { gap: 8px; }
+
+  /* ── CARDS ── */
+  .cards-scroll {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 1.4rem;
+  }
+
+  .place-card {
+    border-radius: 16px; overflow: hidden;
+    background: #fff;
+    box-shadow: 0 2px 12px var(--shadow);
+    transition: transform .3s, box-shadow .3s;
+    cursor: pointer;
+  }
+  .place-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 32px rgba(26,92,58,0.18);
+  }
+
+  .card-img {
+    position: relative; height: 160px; overflow: hidden;
+  }
+  .card-img img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform .5s;
+  }
+  .place-card:hover .card-img img { transform: scale(1.08); }
+
+  .card-province {
+    position: absolute; top: 10px; left: 10px;
+    background: rgba(26,92,58,0.85);
+    color: #fff; font-size: .7rem; font-weight: 600;
+    border-radius: 20px; padding: 3px 10px;
+    display: flex; align-items: center; gap: 4px;
+  }
+
+  .card-heart {
+    position: absolute; top: 10px; right: 10px;
+    background: rgba(255,255,255,0.9); border: none;
+    border-radius: 50%; width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: .95rem;
+    transition: transform .2s;
+  }
+  .card-heart:hover { transform: scale(1.2); }
+  .card-heart.liked { color: #e53935; }
+
+  .card-body { padding: 14px; }
+  .card-name {
+    font-family: 'Spectral', serif; font-weight: 600;
+    font-size: 1rem; color: var(--bark); margin-bottom: 4px;
+  }
+  .card-rating { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; }
+  .stars { color: var(--gold); font-size: .8rem; }
+  .rating-num { font-size: .78rem; font-weight: 600; color: var(--bark); }
+  .rating-count { font-size: .72rem; color: #999; }
+  .card-desc { font-size: .77rem; color: #888; line-height: 1.5; }
+
+  /* ── EXPERIENCES ── */
+  .exp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1rem;
+  }
+
+  .exp-card {
+    background: var(--mist);
+    border: 1px solid rgba(45,122,79,0.1);
+    border-radius: 14px; padding: 20px 16px;
+    display: flex; align-items: flex-start; gap: 14px;
+    cursor: pointer; transition: background .2s, transform .2s, box-shadow .2s;
+  }
+  .exp-card:hover {
+    background: #fff;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px var(--shadow);
+  }
+
+  .exp-icon {
+    font-size: 2rem; width: 48px; height: 48px;
+    background: #fff; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px var(--shadow);
+  }
+  .exp-name { font-weight: 600; font-size: .88rem; margin-bottom: 3px; color: var(--river); }
+  .exp-desc { font-size: .75rem; color: #888; line-height: 1.5; }
+
+  /* ── FOOD ── */
+  .food-section { background: var(--river); }
+  .food-section .section-title { color: var(--lime); }
+  .food-section .see-all { color: var(--lime); }
+
+  .food-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1.2rem;
+  }
+
+  .food-card {
+    border-radius: 14px; overflow: hidden;
+    position: relative; cursor: pointer;
+  }
+  .food-card img {
+    width: 100%; height: 180px; object-fit: cover;
+    transition: transform .5s;
+  }
+  .food-card:hover img { transform: scale(1.06); }
+  .food-card-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(0deg, rgba(0,0,0,.65) 0%, transparent 55%);
+    display: flex; align-items: flex-end; padding: 14px;
+  }
+  .food-name { color: #fff; font-family: 'Spectral', serif; font-weight: 600; font-size: 1rem; }
+
+  /* ── ITINERARY ── */
+  .itin-section { background: linear-gradient(135deg, var(--mist), var(--sand)); }
+
+  .itin-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.4rem;
+  }
+
+  .itin-card {
+    background: #fff; border-radius: 16px; overflow: hidden;
+    box-shadow: 0 3px 16px var(--shadow);
+    transition: transform .3s, box-shadow .3s;
+    cursor: pointer;
+  }
+  .itin-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 36px rgba(26,92,58,0.16);
+  }
+  .itin-img { height: 180px; overflow: hidden; }
+  .itin-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+  .itin-card:hover .itin-img img { transform: scale(1.06); }
+  .itin-body { padding: 18px; }
+  .itin-days {
+    display: inline-block;
+    background: var(--mist); color: var(--river);
+    font-size: .72rem; font-weight: 700; border-radius: 20px;
+    padding: 3px 10px; margin-bottom: 8px;
+  }
+  .itin-title {
+    font-family: 'Spectral', serif; font-weight: 600;
+    font-size: 1.05rem; color: var(--bark); margin-bottom: 6px;
+  }
+  .itin-meta { display: flex; gap: 1rem; font-size: .77rem; color: #999; }
+  .itin-meta span { display: flex; align-items: center; gap: 4px; }
+
+  /* ── BANNER ── */
+  .banner-section {
+    background: linear-gradient(120deg, var(--river) 0%, var(--moss) 60%, var(--leaf) 100%);
+    padding: 60px 8%; text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .banner-section::before {
+    content: '🌿';
+    position: absolute; top: -20px; left: 5%; font-size: 8rem; opacity: .08;
+  }
+  .banner-section::after {
+    content: '🌊';
+    position: absolute; bottom: -20px; right: 5%; font-size: 8rem; opacity: .08;
+  }
+  .banner-title {
+    font-family: 'Playfair Display', serif; font-size: 2.2rem;
+    color: #fff; margin-bottom: .8rem;
+  }
+  .banner-sub { color: rgba(255,255,255,.8); font-size: .95rem; margin-bottom: 1.8rem; max-width: 500px; margin-left: auto; margin-right: auto; }
+  .btn-white {
+    background: #fff; color: var(--river);
+    border: none; border-radius: 32px;
+    padding: 12px 32px; font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: .92rem; font-weight: 700; cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+    display: inline-block;
+  }
+  .btn-white:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--bark); color: rgba(255,255,255,.7);
+    padding: 48px 6% 24px;
+  }
+  .footer-grid {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 2.5rem; margin-bottom: 2.5rem;
+  }
+  .footer-brand .logo { color: #fff; margin-bottom: .8rem; }
+  .footer-brand p { font-size: .82rem; line-height: 1.7; max-width: 260px; }
+  .footer-col h4 { color: #fff; font-size: .88rem; font-weight: 700; margin-bottom: 1rem; }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: .5rem; }
+  .footer-col ul a { color: rgba(255,255,255,.6); text-decoration: none; font-size: .82rem; transition: color .2s; }
+  .footer-col ul a:hover { color: var(--lime); }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,.1);
+    padding-top: 1.2rem; text-align: center; font-size: .78rem;
+  }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.6); backdrop-filter: blur(4px);
+    z-index: 200; display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal {
+    background: #fff; border-radius: 20px;
+    max-width: 540px; width: 100%;
+    overflow: hidden; animation: popIn .3s ease;
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(.9); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  .modal-img { height: 220px; overflow: hidden; position: relative; }
+  .modal-img img { width: 100%; height: 100%; object-fit: cover; }
+  .modal-img-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(0deg, rgba(26,92,58,.7) 0%, transparent 50%);
+    display: flex; align-items: flex-end; padding: 16px;
+  }
+  .modal-province {
+    background: var(--leaf); color: #fff; border-radius: 20px;
+    padding: 4px 12px; font-size: .78rem; font-weight: 600;
+  }
+  .modal-body { padding: 22px 24px; }
+  .modal-title {
+    font-family: 'Playfair Display', serif; font-size: 1.5rem;
+    color: var(--river); margin-bottom: 6px;
+  }
+  .modal-rating { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+  .modal-desc { font-size: .88rem; line-height: 1.7; color: #555; margin-bottom: 16px; }
+  .modal-tags { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 18px; }
+  .modal-tag {
+    background: var(--mist); color: var(--river);
+    border-radius: 20px; padding: 4px 12px; font-size: .75rem; font-weight: 500;
+  }
+  .modal-actions { display: flex; gap: .8rem; }
+  .btn-outline {
+    flex: 1; background: none; border: 2px solid var(--river);
+    color: var(--river); border-radius: 10px; padding: 10px;
+    font-family: 'Be Vietnam Pro', sans-serif; font-weight: 600; font-size: .88rem;
+    cursor: pointer; transition: background .2s;
+  }
+  .btn-outline:hover { background: var(--mist); }
+  .btn-primary-full {
+    flex: 2; background: linear-gradient(135deg, var(--moss), var(--river));
+    color: #fff; border: none; border-radius: 10px; padding: 10px;
+    font-family: 'Be Vietnam Pro', sans-serif; font-weight: 600; font-size: .88rem;
+    cursor: pointer; transition: opacity .2s;
+  }
+  .btn-primary-full:hover { opacity: .88; }
+  .close-btn {
+    position: absolute; top: 12px; right: 12px;
+    background: rgba(255,255,255,.9); border: none;
+    border-radius: 50%; width: 34px; height: 34px;
+    font-size: 1.1rem; cursor: pointer; display: flex;
+    align-items: center; justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  }
+  .modal-img { position: relative; }
+
+  /* ── SCROLL TOP ── */
+  .scroll-top {
+    position: fixed; bottom: 28px; right: 28px; z-index: 99;
+    background: var(--river); color: #fff; border: none;
+    border-radius: 50%; width: 44px; height: 44px;
+    font-size: 1.1rem; cursor: pointer;
+    box-shadow: 0 4px 16px rgba(26,92,58,.4);
+    transition: opacity .3s, transform .2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .scroll-top:hover { transform: translateY(-3px); }
+
+  /* ── FILTER TABS ── */
+  .filter-tabs { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.6rem; }
+  .filter-tab {
+    background: var(--mist); border: 1px solid rgba(45,122,79,.15);
+    color: var(--bark); border-radius: 24px;
+    padding: 6px 16px; font-size: .82rem; font-weight: 500; cursor: pointer;
+    transition: all .2s;
+  }
+  .filter-tab.active, .filter-tab:hover {
+    background: var(--river); color: #fff; border-color: var(--river);
+  }
+
+  @media (max-width: 768px) {
+    .nav-links, .nav-actions .search-box { display: none; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .hero-content { padding: 100px 6% 60px; }
+  }
+  .planner-container{
+  display:flex;
+  gap:15px;
+  flex-wrap:wrap;
+  margin-bottom:30px;
+}
+
+.generated-plan{
+  background:white;
+  border-radius:20px;
+  padding:25px;
+  box-shadow:0 10px 30px rgba(0,0,0,.08);
+}
+
+.day-plan{
+  margin-top:20px;
+  padding:15px;
+  border-left:4px solid var(--leaf);
+  background:var(--mist);
+  border-radius:12px;
+}
+
+.timeline-item{
+  padding:10px 15px;
+  margin:10px 0;
+  background:white;
+  border-radius:10px;
+  box-shadow:0 2px 10px rgba(0,0,0,.05);
+}
+
+.budget-box{
+  margin-top:25px;
+  padding:15px;
+  background:#fff8e1;
+  border-radius:12px;
+  font-size:18px;
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- NAV -->
+  <nav :class="{ scrolled: scrolled }">
+    <a href="#" class="logo">
+      <div class="logo-icon">🌿</div>
+      <div>
+        <div class="logo-text">Mê Tây❤️</div>
+        <span class="logo-sub">Khám phá miền Tây yêu thương❤️</span>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li v-for="item in navItems" :key="item">
+        <a href="#" :class="{ active: item === 'Trang chủ' }">{{ item }}</a>
+      </li>
+    </ul>
+    <div class="nav-actions">
+      <div class="search-box">
+        <span>🔍</span>
+        <input placeholder="Tìm kiếm địa điểm…" v-model="searchQuery" @input="filterPlaces" />
+      </div>
+      <button class="icon-btn">🤍</button>
+      
+      <button class="icon-btn">👤</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg" :style="heroStyle"></div>
+    <button class="hero-btn hero-prev" @click="prevHero">
+        ❮
+    </button>
+
+    <button class="hero-btn hero-next" @click="nextHero">
+        ❯
+    </button>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Khám phá</p>
+      <h1 class="hero-title">Miền Tây<br>Sông Nước</h1>
+      <p class="hero-desc">Cùng Mê Tây khám phá những địa điểm tuyệt đẹp, trải nghiệm văn hóa đặc sắc và ẩm thực đậm đà hương vị miền Tây Nam Bộ.</p>
+      <div class="search-bar">
+        <select class="search-select">
+          <option>📍 Bạn muốn đi đâu?</option>
+          <option v-for="p in provinces" :key="p">{{ p }}</option>
+        </select>
+        <select class="search-select">
+          <option>📅 Thời gian</option>
+          <option>Cuối tuần này</option>
+          <option>Tháng này</option>
+          <option>Tháng sau</option>
+        </select>
+        <select class="search-select" style="min-width:110px">
+          <option>👥 Số người</option>
+          <option>1 người</option>
+          <option>2 người</option>
+          <option>Nhóm 3 – 5</option>
+          <option>Nhóm 6+</option>
+        </select>
+        <button class="btn-primary">Tìm kiếm</button>
+      </div>
+      <div class="hero-tags">
+        <span class="hero-tags-label" style="color:rgba(255,255,255,.6);font-size:.8rem;align-self:center">Gợi ý:</span>
+        <span v-for="t in suggestions" :key="t" class="tag">{{ t }}</span>
+      </div>
+    </div>
+    <div class="weather-card">
+      <div class="weather-icon">⛅</div>
+      <div>
+        <div class="weather-temp">28°C</div>
+        <div class="weather-info">
+          <div class="city">Vĩnh Long</div>
+          <div class="desc">Thời tiết đẹp cho chuyến đi hôm nay!</div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+
+  <!-- PLACES -->
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title"><span>🌿</span> Địa điểm nổi bật</h2>
+      <a href="#" class="see-all">Xem tất cả →</a>
+    </div>
+    <div class="filter-tabs">
+      <button
+        v-for="tab in placeTabs" :key="tab"
+        class="filter-tab"
+        :class="{ active: activeTab === tab }"
+        @click="activeTab = tab"
+      >{{ tab }}</button>
+    </div>
+    <div class="cards-scroll">
+      <div
+        v-for="place in filteredPlaces" :key="place.id"
+        class="place-card"
+        @click="openModal(place)"
+      >
+        <div class="card-img">
+          <img :src="place.img" :alt="place.name" loading="lazy" />
+          <div class="card-province">📍 {{ place.province }}</div>
+          <button
+            class="card-heart"
+            :class="{ liked: place.liked }"
+            @click.stop="toggleLike(place)"
+          >{{ place.liked ? '❤️' : '🤍' }}</button>
+        </div>
+        <div class="card-body">
+          <div class="card-name">{{ place.name }}</div>
+          <div class="card-rating">
+            <span class="stars">★★★★★</span>
+            <span class="rating-num">{{ place.rating }}</span>
+            <span class="rating-count">({{ place.reviews }})</span>
+          </div>
+          <div class="card-desc">{{ place.desc }}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCES -->
+  <section class="section" style="background:var(--mist); padding-top: 52px; padding-bottom: 52px;">
+    <div class="section-header">
+      <h2 class="section-title"><span>🎋</span> Trải nghiệm thú vị</h2>
+    </div>
+    <div class="exp-grid">
+      <div v-for="exp in experiences" :key="exp.name" class="exp-card">
+        <div class="exp-icon">{{ exp.icon }}</div>
+        <div>
+          <div class="exp-name">{{ exp.name }}</div>
+          <div class="exp-desc">{{ exp.desc }}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOD -->
+  <section class="section food-section">
+    <div class="section-header">
+      <h2 class="section-title"><span>🍜</span> Ẩm thực đặc sắc</h2>
+      <a href="#" class="see-all">Khám phá thêm →</a>
+    </div>
+    <div class="food-grid">
+      <div v-for="food in foods" :key="food.name" class="food-card">
+        <img :src="food.img" :alt="food.name" loading="lazy" />
+        <div class="food-card-overlay">
+          <div class="food-name">{{ food.name }}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ITINERARIES -->
+  <section class="section itin-section">
+    <div class="section-header">
+      <h2 class="section-title"><span>🗺️</span> Lịch trình gợi ý</h2>
+      <a href="#" class="see-all">Xem thêm →</a>
+    </div>
+    <div class="itin-cards">
+      <div v-for="itin in itineraries" :key="itin.title" class="itin-card">
+        <div class="itin-img">
+          <img :src="itin.img" :alt="itin.title" loading="lazy" />
+        </div>
+        <div class="itin-body">
+          <div class="itin-days">{{ itin.days }} ngày {{ itin.nights }} đêm</div>
+          <div class="itin-title">{{ itin.title }}</div>
+          <div class="itin-meta">
+            <span>📍 {{ itin.stops }} điểm đến</span>
+            <span>⭐ {{ itin.rating }}</span>
+            <span>👥 {{ itin.booked }} lượt</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+<!-- AI PLANNER -->
+<section class="section" style="background:#fff">
+  <div class="section-header">
+    <h2 class="section-title">
+      <span></span> Tạo Lịch Trình Du Lịch
+    </h2>
+  </div>
+
+  <div class="planner-container">
+
+    <select class="search-select" v-model="selectedProvince">
+      <option value="">Chọn tỉnh</option>
+      <option v-for="p in provinces">{{ p }}</option>
+    </select>
+
+    <select class="search-select" v-model="selectedDays">
+      <option value="1">1 Ngày</option>
+      <option value="2">2 Ngày</option>
+      <option value="3">3 Ngày</option>
+      <option value="4">4 Ngày</option>
+    </select>
+
+    <button
+      class="btn-primary"
+      @click="generateItinerary"
+    >
+      ✨ Tạo lịch trình
+    </button>
+
+  </div>
+
+  <div
+    v-if="generatedPlan"
+    class="generated-plan"
+  >
+    <h3>{{ generatedPlan.title }}</h3>
+
+    <div
+      v-for="(day,index) in generatedPlan.days"
+      :key="index"
+      class="day-plan"
+    >
+      <h4>📅 Ngày {{ index + 1 }}</h4>
+
+      <div
+        v-for="item in day"
+        class="timeline-item"
+      >
+        {{ item }}
+      </div>
+    </div>
+
+    <div class="budget-box">
+      💰 Chi phí dự kiến:
+      <strong>{{ generatedPlan.cost }}</strong>
+    </div>
+
+  </div>
+</section>
+  <!-- BANNER CTA -->
+  <section class="banner-section">
+    <h2 class="banner-title">Sẵn sàng khám phá?</h2>
+    <p class="banner-sub">Đặt lịch trình ngay hôm nay và tận hưởng vẻ đẹp miền Tây sông nước cùng gia đình và bạn bè.</p>
+    <button class="btn-white">🌿 Lên kế hoạch ngay</button>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo">
+          <div class="logo-icon">🌿</div>
+          <div>
+            <div class="logo-text" style="color:#fff">Mê Tây</div>
+            <span class="logo-sub" style="color:var(--lime)">Khám phá miền Tây yêu thương</span>
+          </div>
+        </div>
+        <p style="margin-top:.8rem">Nền tảng du lịch khám phá miền Tây Nam Bộ – nơi hội tụ những địa điểm đẹp, trải nghiệm độc đáo và ẩm thực phong phú.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Địa điểm</h4>
+        <ul>
+          <li><a href="#">Cần Thơ</a></li>
+          <li><a href="#">An Giang</a></li>
+          <li><a href="#">Kiên Giang</a></li>
+          <li><a href="#">Bạc Liêu</a></li>
+          <li><a href="#">Tiền Giang</a></li>
+          <li><a href="#">Vĩnh Long</a></li>
+          <li><a href="#">Đồng Tháp</a></li>
+          <li><a href="#">Cà Mau</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Trải nghiệm</h4>
+        <ul>
+          <li><a href="#">Chợ nổi</a></li>
+          <li><a href="#">Rừng tràm</a></li>
+          <li><a href="#">Câu cá</a></li>
+          <li><a href="#">Nấu ăn</a></li>
+          <li><a href="#">Vườn trái cây</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Hỗ trợ</h4>
+        <ul>
+          <li><a href="#">Về chúng tôi</a></li>
+          <li><a href="#">Liên hệ</a></li>
+          <li><a href="#">Câu hỏi thường gặp</a></li>
+          <li><a href="#">Chính sách</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © 2026 Mê Tây. Thiết kế với 🌿 cho miền Tây yêu thương.
+    </div>
+  </footer>
+
+  <!-- MODAL -->
+  <div v-if="selectedPlace" class="modal-overlay" @click.self="closeModal">
+    <div class="modal">
+      <div class="modal-img">
+        <img :src="selectedPlace.img" :alt="selectedPlace.name" />
+        <div class="modal-img-overlay">
+          <span class="modal-province">📍 {{ selectedPlace.province }}</span>
+        </div>
+        <button class="close-btn" @click="closeModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-title">{{ selectedPlace.name }}</div>
+        <div class="modal-rating">
+          <span style="color:var(--gold)">★★★★★</span>
+          <strong>{{ selectedPlace.rating }}</strong>
+          <span style="color:#999;font-size:.8rem">({{ selectedPlace.reviews }} đánh giá)</span>
+        </div>
+        <p class="modal-desc">{{ selectedPlace.fullDesc }}</p>
+        <div class="modal-tags">
+          <span v-for="t in selectedPlace.tags" :key="t" class="modal-tag">{{ t }}</span>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-outline" @click="toggleLike(selectedPlace)">
+            {{ selectedPlace.liked ? '❤️ Đã lưu' : '🤍 Lưu lại' }}
+          </button>
+          <button class="btn-primary-full">🗺️ Lên lịch trình</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCROLL TOP -->
+  <button v-show="scrolled" class="scroll-top" @click="scrollToTop">↑</button>
+
+</div>
+
+<script>
+const { createApp, ref, computed, onMounted, onUnmounted } = Vue;
+
+createApp({
+  setup() {
+    const scrolled = ref(false);
+    const searchQuery = ref('');
+    const activeTab = ref('Tất cả');
+    const selectedPlace = ref(null);
+    const selectedProvince = ref('');
+    const selectedDays = ref('1');
+    const generatedPlan = ref(null);
+
+    const navItems = ['Trang chủ','Địa điểm','Trải nghiệm','Ẩm thực','Lịch trình','Blog','Giới thiệu'];
+    const provinces = ['Cần Thơ','An Giang','Kiên Giang','Bạc Liêu','Tiền Giang','Vĩnh Long','Đồng Tháp','Cà Mau'];
+    const suggestions = ['Cần Thơ','Chợ nổi Cái Răng','Rừng tràm Trà Sư','Phú Quốc','Bạc Liêu'];
+    const placeTabs = ['Tất cả','Cần Thơ','An Giang','Kiên Giang','Bạc Liêu','Tiền Giang'];
+    const heroImages = [
+    "https://cdn-media.sforum.vn/storage/app/media/ctv_seo4/s/canh-dep-mien-tay-16.jpg",
+    "https://images.unsplash.com/photo-1506929562872-bb421503ef21?w=1600",
+    "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1600",
+    "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1600",
+    "https://meingarten.vn/wp-content/uploads/2025/04/ha-tang-canh-quan-5.png"
+    ];
+
+    const heroIndex = ref(0);
+
+    const heroStyle = computed(() => ({
+        backgroundImage:
+        `linear-gradient(160deg,
+        rgba(26,92,58,.72) 0%,
+        rgba(26,92,58,.2) 50%,
+        transparent 100%),
+        url(${heroImages[heroIndex.value]})`
+    }));
+    const places = ref([
+      {
+        id: 1, name: 'Chợ nổi Cái Răng', province: 'Cần Thơ', category: 'Cần Thơ',
+        rating: 4.7, reviews: 320,
+        desc: 'Trải nghiệm chợ nổi lớn nhất miền Tây',
+        fullDesc: 'Chợ nổi Cái Răng là điểm du lịch nổi tiếng bậc nhất miền Tây, nơi hàng trăm thuyền bè tụ họp mỗi buổi sáng để trao đổi hàng hóa, nông sản tươi ngon.',
+        img: 'https://vj-prod-website-cms.s3.ap-southeast-1.amazonaws.com/depositphotos566614116xl-1719281322259.jpg',
+        tags: ['Chợ nổi','Văn hóa','Sông nước','Buổi sáng'],
+        liked: false
+      },
+      {
+        id: 2, name: 'Rừng tràm Trà Sư', province: 'An Giang', category: 'An Giang',
+        rating: 4.6, reviews: 185,
+        desc: 'Khám phá rừng tràm xanh mát',
+        fullDesc: 'Rừng tràm Trà Sư là khu rừng ngập nước đặc trưng với hệ sinh thái phong phú, nơi cư trú của nhiều loài chim và sinh vật quý hiếm. Ngồi thuyền len lỏi qua những tán tràm xanh là trải nghiệm tuyệt vời.',
+        img: 'https://lamgiau.laodongthudo.vn/stores/news_dataimages/2025/082025/15/08/cau-tre-van-ly-ezuk20250815082053.jpg?rt=20250815082054',
+        tags: ['Sinh thái','Thiên nhiên','Rừng','Thuyền'],
+        liked: false
+      },
+      {
+        id: 3, name: 'Phú Quốc', province: 'Kiên Giang', category: 'Kiên Giang',
+        rating: 4.8, reviews: 540,
+        desc: 'Thiên đường biển đảo tuyệt đẹp',
+        fullDesc: 'Phú Quốc – hòn đảo ngọc của Việt Nam với bãi biển cát trắng, nước biển trong xanh và hệ sinh thái rừng nguyên sinh độc đáo. Điểm đến lý tưởng cho cả gia đình và cặp đôi.',
+        img: 'https://tamvocviet.com.vn/wp-content/uploads/a-3.webp',
+        tags: ['Biển đảo','Nghỉ dưỡng','Lặn biển','Resort'],
+        liked: false
+      },
+      {
+        id: 4, name: 'Nhà Công Tử Bạc Liêu', province: 'Bạc Liêu', category: 'Bạc Liêu',
+        rating: 4.5, reviews: 120,
+        desc: 'Công trình kiến trúc độc đáo',
+        fullDesc: 'Nhà Công Tử Bạc Liêu là một trong những dinh thự cổ nổi tiếng nhất Nam Bộ, gắn liền với giai thoại về cuộc sống xa hoa của công tử Bạc Liêu thế kỷ 20.',
+        img: 'https://media.gody.vn/images/bac-lieu/dinh-thu-cong-tu-bac-lieu/8-2017/93822086-20170828024410-bac-lieu-dinh-thu-cong-tu-bac-lieu.jpg',
+        tags: ['Lịch sử','Kiến trúc','Văn hóa','Di tích'],
+        liked: false
+      },
+      {
+        id: 5, name: 'Cù Lao Thới Sơn', province: 'Tiền Giang', category: 'Tiền Giang',
+        rating: 4.4, reviews: 98,
+        desc: 'Trải nghiệm miệt vườn sông nước',
+        fullDesc: 'Cù lao Thới Sơn là điểm du lịch sinh thái miệt vườn đặc trưng miền Tây, nơi bạn có thể thưởng thức trái cây tươi ngon, nghe đờn ca tài tử và khám phá cuộc sống bình dị của người dân địa phương.',
+        img: 'https://mia.vn/media/uploads/blog-du-lich/danh-sach-top-cac-vuon-trai-cay-tien-giang-dang-tham-quan-nhat-1-1651077209.jpg',
+        tags: ['Miệt vườn','Trái cây','Âm nhạc','Dân gian'],
+        liked: false
+      },
+      {
+        id: 6, name: 'Tràm Chim Tam Nông', province: 'Đồng Tháp', category: 'Tất cả',
+        rating: 4.6, reviews: 210,
+        desc: 'Vườn quốc gia độc đáo miền Tây',
+        fullDesc: 'Vườn Quốc gia Tràm Chim là nơi trú ngụ của hàng nghìn loài chim, đặc biệt là sếu đầu đỏ quý hiếm. Mùa nước nổi là thời điểm đẹp nhất để khám phá nơi đây.',
+        img: 'https://cafefcdn.com/203337114487263232/2026/4/14/67171185813772536677687727240904053434044761n-140748-1776152341488-1776152342219273554640.jpg',
+        tags: ['Chim muông','Sinh thái','Vườn quốc gia'],
+        liked: false
+      },
+      {
+    id: 7,
+    name: 'Cù Lao An Bình',
+    province: 'Vĩnh Long',
+    category: 'Vĩnh Long',
+    rating: 4.8,
+    reviews: 245,
+    desc: 'Điểm du lịch miệt vườn nổi tiếng của Vĩnh Long',
+    fullDesc: 'Cù Lao An Bình là điểm du lịch sinh thái nổi tiếng với vườn trái cây quanh năm, homestay ven sông và trải nghiệm cuộc sống miền Tây chân thực.',
+    img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSpx3f_UYfkGuT_1f9MCEqJOhnDlqoorwYQmChSiNDgWtGmAt0wnV3-XaT9&s=10',
+    tags: [
+        'Miệt vườn',
+        'Homestay',
+        'Trái cây',
+        'Sông nước'
+    ],
+    liked: false
+    },
+    {
+    id: 8,
+    name: 'Chợ nổi Trà Ôn',
+    province: 'Vĩnh Long',
+    category: 'Vĩnh Long',
+    rating: 4.6,
+    reviews: 170,
+    desc: 'Nét văn hóa chợ nổi đặc trưng miền Tây',
+    fullDesc: 'Chợ nổi Trà Ôn là nơi giao thương nông sản trên sông, mang đậm bản sắc văn hóa miền Tây Nam Bộ.',
+    img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSyKU9mYNv949bZTemPpyGqtIzHc8Qy8Q6cBopsgFGBE8h-aoNdovW8qAo&s=10',
+    tags: [
+        'Chợ nổi',
+        'Văn hóa',
+        'Sông nước'
+    ],
+    liked: false
+    },
+    {
+    id: 9,
+    name: 'Văn Thánh Miếu',
+    province: 'Vĩnh Long',
+    category: 'Vĩnh Long',
+    rating: 4.5,
+    reviews: 110,
+    desc: 'Di tích lịch sử văn hóa nổi tiếng',
+    fullDesc: 'Văn Thánh Miếu Vĩnh Long là công trình cổ kính, mang đậm giá trị văn hóa và lịch sử của vùng đất Nam Bộ.',
+    img: 'https://thodianhatrang.vn/Media/Places/111218033113/van-mieu-dien-khanh.jpg',
+    tags: [
+        'Lịch sử',
+        'Văn hóa',
+        'Di tích'
+    ],
+    liked: false
+    },
+    ]);
+
+    const experiences = [
+      { icon: '🛶', name: 'Đi chợ nổi', desc: 'Cảm nhận nhịp sống sôi động trên sông' },
+      { icon: '🚲', name: 'Đạp xe miệt vườn', desc: 'Khám phá làng quê bình yên' },
+      { icon: '🍲', name: 'Nấu ăn dân dã', desc: 'Học nấu món ngon miền Tây' },
+      { icon: '🎣', name: 'Câu cá giải trí', desc: 'Thư giãn giữa thiên nhiên' },
+      { icon: '🍊', name: 'Tham quan vườn trái cây', desc: 'Thưởng thức trái cây tươi ngon' },
+      { icon: '🎵', name: 'Đờn ca tài tử', desc: 'Thưởng thức âm nhạc truyền thống' },
+    ];
+
+    const foods = [
+  {
+    name: 'Bánh xèo miền Tây',
+    img: 'https://statics.vinpearl.com/banh-xeo-mien-tay-2_1629278713.jpg'
+  },
+  {
+    name: 'Cháo cá lóc',
+    img: 'https://cdn.tgdd.vn/2021/11/CookRecipe/Avatar/lau-chao-ca-loc-thumbnail.jpg'
+  },
+  {
+    name: 'Lẩu mắm',
+    img: 'https://statics.vinpearl.com/lau-mam-quan-9_1731918055.jpg'
+  },
+  {
+    name: 'Cơm tấm sườn',
+    img: 'https://agotourist.com/wp-content/uploads/2019/11/com-tam-da-lat-830x600.jpg'
+  },
+  {
+    name: 'Bún nước lèo',
+    img: 'https://statics.didau.com/image/2026/04/01/52ddd7bc1cfb4300bfff77c4bcad0ccd.jpg'
+  },
+  {
+    name: 'Hủ tiếu Mỹ Tho',
+    img: 'https://luhanhvietnam.com.vn/du-lich/vnt_upload/news/05_2020/mon-an-truyen-thong-cua-nguoi-khmer-duoc-cai-bien.jpg'
+  },
+  {
+    name: 'Bánh tét lá cẩm',
+    img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTPkX3xNnsUm51sBx0udM21unKHZK5bAVqy-ygnsU4C3c5P8XhPibnn4g5a&s=10'
+  },
+];
+
+    const itineraries = [
+    {
+        title: 'Khám phá Cần Thơ – Bạc Liêu',
+        days: 3,
+        nights: 2,
+        stops: 6,
+        rating: 4.8,
+        booked: '1.2k',
+        img: 'https://luhanhvietnam.com.vn/vnt_upload/tour/04_2019/cYn_thY_1.jpg'
+    },
+    {
+        title: 'Tour An Giang – Đồng Tháp mùa nước nổi',
+        days: 4,
+        nights: 3,
+        stops: 8,
+        rating: 4.7,
+        booked: '890',
+        img: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600'
+    },
+    {
+        title: 'Phú Quốc nghỉ dưỡng trọn vẹn',
+        days: 5,
+        nights: 4,
+        stops: 5,
+        rating: 4.9,
+        booked: '2.1k',
+        img: 'https://images.unsplash.com/photo-1506929562872-bb421503ef21?w=600'
+    },
+    {
+        title: 'Vĩnh Long - Cù Lao An Bình',
+        days: 2,
+        nights: 1,
+        stops: 5,
+        rating: 4.8,
+        booked: '720',
+        img: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=600'
+    },
+    {
+        title: 'Sóc Trăng - Bạc Liêu văn hóa Khmer',
+        days: 3,
+        nights: 2,
+        stops: 7,
+        rating: 4.7,
+        booked: '680',
+        img: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=600'
+    },
+    {
+        title: 'Cà Mau - Đất Mũi cực Nam Tổ quốc',
+        days: 3,
+        nights: 2,
+        stops: 6,
+        rating: 4.8,
+        booked: '950',
+        img: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=600'
+    },
+    {
+        title: 'Tiền Giang - Mỹ Tho - Bến Tre',
+        days: 2,
+        nights: 1,
+        stops: 6,
+        rating: 4.6,
+        booked: '1.1k',
+        img: 'https://images.unsplash.com/photo-1482192596544-9eb780fc7f66?w=600'
+    },
+    {
+        title: 'Long An - Làng nổi Tân Lập',
+        days: 2,
+        nights: 1,
+        stops: 5,
+        rating: 4.5,
+        booked: '540',
+        img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600'
+    },
+    {
+        title: 'Trà Vinh - Khám phá văn hóa Khmer',
+        days: 2,
+        nights: 1,
+        stops: 5,
+        rating: 4.6,
+        booked: '610',
+        img: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?w=600'
+    },
+    {
+        title: 'Hậu Giang - Thiên nhiên sông nước',
+        days: 2,
+        nights: 1,
+        stops: 4,
+        rating: 4.6,
+        booked: '430',
+        img: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=600'
+    }
+    ];
+    
+    const tripPlans = {
+
+  "Cần Thơ": {
+    "1": {
+      cost: "800.000 VNĐ",
+      days: [
+        [
+          "06:00 Chợ nổi Cái Răng",
+          "09:00 Bến Ninh Kiều",
+          "12:00 Ăn trưa đặc sản",
+          "15:00 Nhà cổ Bình Thủy",
+          "19:00 Du thuyền sông Hậu"
+        ]
+      ]
+    },
+    "2": {
+      cost: "1.500.000 VNĐ",
+      days: [
+        [
+          "Chợ nổi Cái Răng",
+          "Bến Ninh Kiều",
+          "Nhà cổ Bình Thủy"
+        ],
+        [
+          "Thiền viện Trúc Lâm",
+          "Làng du lịch Mỹ Khánh"
+        ]
+      ]
+    }
+  },
+
+  "An Giang": {
+    "1": {
+      cost: "900.000 VNĐ",
+      days: [
+        [
+          "Miếu Bà Chúa Xứ",
+          "Núi Sam",
+          "Rừng tràm Trà Sư"
+        ]
+      ]
+    }
+  },
+
+  "Kiên Giang": {
+    "1": {
+      cost: "1.200.000 VNĐ",
+      days: [
+        [
+          "Bãi Sao",
+          "Sunset Sanato",
+          "Chợ đêm Phú Quốc"
+        ]
+      ]
+    }
+  },
+
+  "Vĩnh Long": {
+    "1": {
+      cost: "850.000 VNĐ",
+      days: [
+        [
+          "07:00 Cù Lao An Bình",
+          "10:00 Tham quan vườn trái cây",
+          "12:00 Ăn trưa đặc sản miền Tây",
+          "14:00 Văn Thánh Miếu",
+          "17:00 Chợ nổi Trà Ôn"
+        ]
+      ]
+    },
+    "2": {
+      cost: "1.600.000 VNĐ",
+      days: [
+        [
+          "Cù Lao An Bình",
+          "Vườn trái cây",
+          "Homestay ven sông"
+        ],
+        [
+          "Văn Thánh Miếu",
+          "Chợ nổi Trà Ôn",
+          "Thưởng thức đặc sản Vĩnh Long"
+        ]
+      ]
+    }
+  },
+
+  "Đồng Tháp": {
+    "1": {
+      cost: "850.000 VNĐ",
+      days: [
+        [
+          "Làng hoa Sa Đéc",
+          "Nhà cổ Huỳnh Thủy Lê",
+          "Khu du lịch Xẻo Quýt"
+        ]
+      ]
+    },
+    "2": {
+      cost: "1.700.000 VNĐ",
+      days: [
+        [
+          "Làng hoa Sa Đéc",
+          "Nhà cổ Huỳnh Thủy Lê"
+        ],
+        [
+          "Vườn Quốc gia Tràm Chim",
+          "Thưởng thức đặc sản Đồng Tháp"
+        ]
+      ]
+    }
+  },
+
+  "Bến Tre": {
+    "1": {
+      cost: "900.000 VNĐ",
+      days: [
+        [
+          "Cồn Phụng",
+          "Lò kẹo dừa",
+          "Du thuyền sông Tiền"
+        ]
+      ]
+    },
+    "2": {
+      cost: "1.600.000 VNĐ",
+      days: [
+        [
+          "Cồn Phụng",
+          "Vườn trái cây"
+        ],
+        [
+          "Làng nghề dừa",
+          "Chợ Bến Tre"
+        ]
+      ]
+    }
+  },
+
+  "Tiền Giang": {
+    "1": {
+      cost: "850.000 VNĐ",
+      days: [
+        [
+          "Chùa Vĩnh Tràng",
+          "Cù lao Thới Sơn",
+          "Chợ nổi Cái Bè"
+        ]
+      ]
+    }
+  },
+
+  "Sóc Trăng": {
+    "1": {
+      cost: "900.000 VNĐ",
+      days: [
+        [
+          "Chùa Dơi",
+          "Chùa Chén Kiểu",
+          "Bảo tàng Khmer"
+        ]
+      ]
+    },
+    "2": {
+      cost: "1.700.000 VNĐ",
+      days: [
+        [
+          "Chùa Dơi",
+          "Chùa Đất Sét"
+        ],
+        [
+          "Chợ nổi Ngã Năm",
+          "Đặc sản bánh Pía"
+        ]
+      ]
+    }
+  },
+
+  "Bạc Liêu": {
+    "1": {
+      cost: "950.000 VNĐ",
+      days: [
+        [
+          "Nhà Công tử Bạc Liêu",
+          "Cánh đồng điện gió",
+          "Quán Âm Phật Đài"
+        ]
+      ]
+    }
+  },
+
+  "Cà Mau": {
+    "1": {
+      cost: "1.100.000 VNĐ",
+      days: [
+        [
+          "Mũi Cà Mau",
+          "Cột mốc tọa độ Quốc gia",
+          "Rừng ngập mặn"
+        ]
+      ]
+    },
+    "2": {
+      cost: "2.000.000 VNĐ",
+      days: [
+        [
+          "Mũi Cà Mau",
+          "Vườn Quốc gia Mũi Cà Mau"
+        ],
+        [
+          "Chợ Cà Mau",
+          "Thưởng thức cua Cà Mau"
+        ]
+      ]
+    }
+  },
+
+  "Trà Vinh": {
+    "1": {
+      cost: "900.000 VNĐ",
+      days: [
+        [
+          "Ao Bà Om",
+          "Chùa Âng",
+          "Bảo tàng Khmer"
+        ]
+      ]
+    }
+  },
+
+  "Hậu Giang": {
+    "1": {
+      cost: "850.000 VNĐ",
+      days: [
+        [
+          "Chợ nổi Ngã Bảy",
+          "Khu bảo tồn Lung Ngọc Hoàng",
+          "Vườn trái cây"
+        ]
+      ]
+    }
+  },
+
+  "Long An": {
+    "1": {
+      cost: "800.000 VNĐ",
+      days: [
+        [
+          "Làng nổi Tân Lập",
+          "Cánh đồng sen",
+          "Công viên 7 Kỳ Quan"
+        ]
+      ]
+    }
+  }
+
+};
+    const filteredPlaces = computed(() => {
+      return places.value.filter(p => {
+        const matchTab = activeTab.value === 'Tất cả' || p.category === activeTab.value || p.province === activeTab.value;
+        const matchSearch = !searchQuery.value || p.name.toLowerCase().includes(searchQuery.value.toLowerCase()) || p.province.toLowerCase().includes(searchQuery.value.toLowerCase());
+        return matchTab && matchSearch;
+      });
+    });
+
+    function toggleLike(place) {
+      place.liked = !place.liked;
+    }
+
+    function openModal(place) {
+      selectedPlace.value = place;
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      selectedPlace.value = null;
+      document.body.style.overflow = '';
+    }
+
+    function filterPlaces() {}
+    function nextHero(){
+    heroIndex.value =
+        (heroIndex.value + 1) % heroImages.length;
+    }
+
+    function prevHero(){
+        heroIndex.value =
+            (heroIndex.value - 1 + heroImages.length) % heroImages.length;
+    }
+    function generateItinerary(){
+
+  if(!selectedProvince.value){
+    alert("Vui lòng chọn địa điểm");
+    return;
+  }
+
+  const data =
+    tripPlans[selectedProvince.value]?.[selectedDays.value];
+
+  if(data){
+
+    generatedPlan.value = {
+      title:
+        `Lịch trình ${selectedProvince.value} ${selectedDays.value} ngày`,
+      cost:data.cost,
+      days:data.days
+    };
+
+  }else{
+
+    generatedPlan.value = {
+      title:
+        `Lịch trình ${selectedProvince.value}`,
+      cost:"Đang cập nhật",
+      days:[
+        [
+          "Khám phá trung tâm thành phố",
+          "Thưởng thức đặc sản địa phương",
+          "Check-in các địa điểm nổi bật"
+        ]
+      ]
+    };
+
+  }
+
+}
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleScroll() {
+      scrolled.value = window.scrollY > 60;
+    }
+
+    onMounted(() => {
+
+    window.addEventListener('scroll', handleScroll);
+
+    setInterval(() => {
+        nextHero();
+    },5000);
+
+});
+    onUnmounted(() => window.removeEventListener('scroll', handleScroll));
+
+    return {
+      selectedProvince, selectedDays, generatedPlan, generateItinerary, scrolled, searchQuery, activeTab, selectedPlace,
+      navItems, provinces, suggestions, placeTabs, heroStyle, nextHero, prevHero,
+      places, filteredPlaces, experiences, foods, itineraries,
+      toggleLike, openModal, closeModal, filterPlaces, heroStyle, scrollToTop
+    };
+  }
+}).mount('#app');
+</script>
+</div>
+</body>
+</html>
